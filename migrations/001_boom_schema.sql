@@ -99,3 +99,16 @@ SELECT
 FROM boom_command_rankings
 GROUP BY user_id, command;
 
+-- boom users view that returns all users with a boom
+CREATE VIEW boom_users AS
+SELECT
+    u.id AS user_id,
+    u.username,
+    MIN(b.boomed_at) AS first_boomed_at
+FROM users u
+JOIN boom_command_rankings b
+  ON b.user_id = u.id
+GROUP BY
+    u.id,
+    u.username;
+

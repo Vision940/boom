@@ -32,7 +32,8 @@ api_routes = [
     "boom/action",
     "boom/board",
     "boom/drought",
-    "boom/hall"
+    "boom/hall",
+    "boom/users"
 ]
 api = Api(
    *api_routes,

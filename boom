@@ -28,7 +28,8 @@ boom() {
       echo To be implemented!
     ;;
     _board_) : View boom boards
-      echo To be implemented!
+      __gs_required_fxns __boom_board_case || return 1
+      __boom_board_case "${@:2}"
     ;;
     _chat_) : Post to boom chat
       echo To be implemented!
@@ -73,6 +74,9 @@ boom() {
 __gs_boom_comp() {
   if (( COMP_CWORD >= 2 )); then
     case "${COMP_WORDS[1]}" in
+      board)
+        __gs_call_subcompletion boom board ___boom_board_case
+      ;;
       drought)
         __gs_call_subcompletion boom drought ___boom_drought_case
       ;;

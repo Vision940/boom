@@ -4,7 +4,7 @@
 [[ -n "$GS_URL" && "$BOOMSITE" =~ ^"$GS_URL" ]] || return 1
 
 __BOOM_IMPORTS=(
-  static/{vars,action,drought,meter,hall}
+  static/{vars,action,drought,meter,hall,board}
 )
 
 for import in ${__BOOM_IMPORTS[@]}; do

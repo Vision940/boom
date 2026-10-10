@@ -63,8 +63,8 @@ __boom_drought_case() {
       __boom_drought longest
     ;;
     _rarity_) : Calculate drought rarities
-      local evalarg=3 odds=15
-      [[ "$2" == "fav" ]] && evalarg=4 odds=10
+      local evalarg=2 odds=15
+      [[ "$2" == "fav" ]] && evalarg=3 odds=10
 
       [[ -z "${!evalarg}" || ! "${!evalarg}" =~ ^[0-9]+$ ]] && {
         echo Enter drought length to calculate

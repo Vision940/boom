@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+
+## Functions
+__boom_board_case() {
+  local action="$1"
+  shift
+
+  local args=()
+  case _${action}_ in
+    _cmd_) : View avg/freq per cmd
+      args+=("command" "$1")
+      shift
+    ;&
+    _top_) : View top commands
+      if [[ -z "${args[@]}" && $1 =~ ^[0-9]+$ ]]; then
+        args+=("count" $1)
+        shift
+      fi
+    ;&
+    _freq_) : View ranking frequencies ;&
+    _drought_) : View drought stats ;&
+    _avg_) : View ranking averages ;&
+    __render__)
+      if (($#)); then
+        local reqUsers
+        reqUsers="$(jq -cn '$ARGS.positional' --args -- ${BOOMTABLECOLS:-"$@"})"
+        args+=(users "$reqUsers")
+      fi
+
+      local response
+      response="$(__gs_curl_post api/boom/board msgType $action "${args[@]}")" || return 1
+
+      local users board
+      users="$(__gs_parse_response '.users' "$response")" || return 1
+      board="$(__gs_parse_response '.board' "$response")" || return 1
+
+      __boom_board_render "$action" "$users" "$board"
+    ;;
+    __)
+      echo Enter board type \(avg/freq/drought/top/cmd\)
+    ;;
+    *) __gs_unfound_option "board $action" ;;
+  esac
+}
+
+__boom_board_render() {
+  local action="$1" users="$2" board="$3"
+  echo "$board"
+}
+
+## Completion
+__gs_source_template __boom_board_case-completion
+__gs___boom_board_case_comp() {
+  if (( COMP_CWORD >= 2 )); then
+    case "${COMP_WORDS[0]}_${COMP_WORDS[1]}" in
+      board_cmd)
+        (( COMP_CWORD == 2 )) && COMPREPLY=($(compgen -c -- "$2")) && return 0
+      ;;
+    esac
+    COMPREPLY=($(compgen -W "${BOOM_USERLIST[*]}" -- "$2"))
+    return 0
+  fi
+  return 1
+}
+

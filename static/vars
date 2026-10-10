@@ -26,6 +26,17 @@ BOOMPREV_CMDNO=-1
 BOOMPREV_HISTCMD=$HISTCMD # int currrent cmd num in history
 BOOMPREV_CMD=
 
+__boomusers() {
+  local -n _users="$1"
+  local response
+  response="$(__gs_curl_post api/boom/users msgType list)" || return
+  local output
+  output="$(__gs_parse_response '.users[]' "$response")" || return
+  _users=()
+  [[ -n "$output" ]] && mapfile -t _users <<< "$output"
+}
+__boomusers BOOM_USERLIST || return
+
 __gs_unset_vars_from_prefixes _BE_
 
 # Set default emojis
