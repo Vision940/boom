@@ -12,10 +12,11 @@ CREATE TABLE boom_command_rankings (
   drought SMALLINT,
 
   host TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'bash', -- this is here in case boom is written for other shells/programs
   is_import BOOLEAN DEFAULT FALSE,
   is_quest BOOLEAN DEFAULT FALSE,
 
-  boomed_at TIMESTAMPTZ NOT NULL
+  timestamp TIMESTAMPTZ NOT NULL
 );
 
 CREATE INDEX idx_boom_rankings_user
@@ -24,8 +25,8 @@ ON boom_command_rankings (user_id);
 CREATE INDEX idx_boom_rankings_command
 ON boom_command_rankings (command);
 
-CREATE INDEX idx_boom_rankings_boomed_at
-ON boom_command_rankings (boomed_at);
+CREATE INDEX idx_boom_rankings_timestamp
+ON boom_command_rankings (timestamp);
 
 -- boom drought longest tracking table
 CREATE TABLE boom_current_droughts (
@@ -43,13 +44,13 @@ CREATE VIEW boom_highest_droughts AS
 SELECT DISTINCT ON (user_id)
     user_id,
     drought,
-    boomed_at
+    timestamp
 FROM boom_command_rankings
 WHERE drought IS NOT NULL
 ORDER BY
     user_id,
     drought DESC,
-    boomed_at DESC;
+    timestamp DESC;
 
 -- boom favorite table to track favorite per day
 CREATE TABLE boom_favorites (
@@ -67,7 +68,7 @@ RETURNS TABLE (
 LANGUAGE SQL
 AS $$
 WITH latest_day AS (
-    SELECT MAX(DATE(boomed_at AT TIME ZONE tz)) AS boom_day
+    SELECT MAX(DATE(timestamp AT TIME ZONE tz)) AS boom_day
     FROM boom_command_rankings
 )
 SELECT
@@ -75,7 +76,7 @@ SELECT
     LEAST(COUNT(*), GREATEST(max_entries, 1))::INTEGER AS entry_count
 FROM boom_command_rankings b
 JOIN latest_day d
-  ON DATE(b.boomed_at AT TIME ZONE tz) = d.boom_day
+  ON DATE(b.timestamp AT TIME ZONE tz) = d.boom_day
 GROUP BY b.user_id;
 $$;
 
@@ -85,7 +86,7 @@ SELECT
     id,
     user_id,
     command,
-    boomed_at
+    timestamp
 FROM boom_command_rankings
 WHERE ranking = 6;
 
@@ -104,7 +105,7 @@ CREATE VIEW boom_users AS
 SELECT
     u.id AS user_id,
     u.username,
-    MIN(b.boomed_at) AS first_boomed_at
+    MIN(b.timestamp) AS first_boomed_at
 FROM users u
 JOIN boom_command_rankings b
   ON b.user_id = u.id

@@ -29,12 +29,12 @@ def hall(req: BoomHallListReq) -> ApiResp:
         SELECT
             u.username AS user,
             h.command,
-            EXTRACT(EPOCH FROM h.boomed_at)::BIGINT AS boomed_at
+            EXTRACT(EPOCH FROM h.timestamp)::BIGINT AS timestamp
         FROM boom_hall h
         JOIN users u
           ON u.id = h.user_id
         ORDER BY
-            h.boomed_at ASC,
+            h.timestamp ASC,
             h.id ASC
         """
     )

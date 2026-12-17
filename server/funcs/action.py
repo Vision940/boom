@@ -81,7 +81,7 @@ def _insert_rank_action(action: BoomRankAction, cursor):
             host,
             is_import,
             is_quest,
-            boomed_at
+            timestamp
         )
         VALUES (
             %(user_id)s,
@@ -94,14 +94,14 @@ def _insert_rank_action(action: BoomRankAction, cursor):
             %(host)s,
             %(is_import)s,
             %(is_quest)s,
-            to_timestamp(%(boomed_at)s)
+            to_timestamp(%(timestamp)s)
         )
         ON CONFLICT (action_id) DO NOTHING
         RETURNING id
         """,
         {
             **asdict(action),
-            "boomed_at": action.epoch_seconds
+            "timestamp": action.epoch_seconds
         },
         cursor=cursor
     )
@@ -113,7 +113,7 @@ def _insert_rank_action(action: BoomRankAction, cursor):
     existing = db.fetch_row(
         """
         SELECT
-            EXTRACT(EPOCH FROM boomed_at)::BIGINT AS boomed_at
+            EXTRACT(EPOCH FROM timestamp)::BIGINT AS timestamp
         FROM boom_command_rankings
         WHERE action_id = %(action_id)s
         """,
@@ -124,7 +124,7 @@ def _insert_rank_action(action: BoomRankAction, cursor):
     )
 
     # This is a duplicate
-    if existing and existing["boomed_at"] == action.epoch_seconds:
+    if existing and existing["timestamp"] == action.epoch_seconds:
         return False
 
     # UUID collision - lucky?

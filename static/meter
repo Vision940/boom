@@ -2,8 +2,27 @@
 
 bang() {
   __doom 127 || return
-  local i
-  for (( i=0; i<${1:-1}; i++ )); do echo -n ${_BE_BOOM}; done; echo
+
+  local opt OPTIND OPTARG replyVar=false
+  while getopts ':r' opt; do
+    case "$opt" in
+      r) replyVar=true ;;
+    esac
+  done
+  shift $(( OPTIND - 1 ))
+
+  local i count=${1:-1}
+  [[ "$count" =~ ^[0-9]+$ ]] || count=1
+  (( count < 1 )) && count=1
+
+  local bangs=""
+  for (( i=0; i<${1:-1}; i++ )); do bangs+="${_BE_BOOM}"; done;
+
+  if $replyVar; then
+    printf -v REPLY '%s' "$bangs"
+  else
+    printf '%s\n' "$bangs"
+  fi
 }
 
 __boommeter() {
@@ -59,7 +78,8 @@ __boommeter_roll() {
   local plural=""
   (( score > 1 )) && plural="s"
 
-  local emojis="$(bang $score)"
+  bang -r $score
+  local emojis="$REPLY"
   local suffix="gets $score big boom${plural}! $emojis"
 
   case _${runner}_ in
@@ -74,8 +94,9 @@ __boommeter_roll() {
     __log__)
       echo "${prefix}$cmd $suffix"
       __boomlog "$cmd" "$score" #TODO: mult
+      bang -r 3
       (( score == 6 )) &&
-        __boom_action save BOOMLOG "$(bang 3) 6 BIG BOOMS - Welcome to the BOOM hall! $(bang 3)"
+        __boom_action save BOOMLOG "$REPLY 6 BIG BOOMS - Welcome to the BOOM hall! $REPLY"
     ;;
   esac
 }

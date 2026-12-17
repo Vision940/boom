@@ -15,6 +15,10 @@ __boom_required_fxns() {
   return $ret
 }
 
+__boom_source_file() {
+  __gs_source_file "$1" static/games/boom
+}
+
 boom() {
   __gs_setdebug $1 || shift
 
@@ -28,20 +32,26 @@ boom() {
       echo To be implemented!
     ;;
     _board_) : View boom boards
-      __gs_required_fxns __boom_board_case || return 1
+      __boom_required_fxns __boom_board_case || return 1
       __boom_board_case "${@:2}"
     ;;
     _chat_) : Post to boom chat
       echo To be implemented!
     ;;
     _drought_) : See drought stats
-      __gs_required_fxns __boom_drought_case || return 1
+      __boom_required_fxns __boom_drought_case || return 1
       __boom_drought_case "${@:2}"
     ;;
     _hall_) : View boom HoF
+      __boom_required_fxns __boom_hall || return 1
       __boom_hall
     ;;
-    __init__) : Bring the boom!
+    __init__) : Bring the boom
+      [[ -n "$BASH_VERSION" ]] || {
+        __gs_errormsg "Current shell is not bash" fatal
+        return 1
+      }
+
       __gs_source_file config boom || return 1
       __gs_required_args -nd BOOMADMINS || {
         __gs_errormsg "Boom config not set up or invalid" fatal
@@ -62,7 +72,7 @@ boom() {
       boommeter "${@:2}"
     ;;
     *)
-      if declare -f game &>/dev/null; then
+      if declare -F game &>/dev/null; then
         game $@
       else
         __gs_unfound_option "$1"

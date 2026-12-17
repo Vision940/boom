@@ -7,16 +7,20 @@ __boom_hall() {
     return 1
   }
 
+  bang -r 3
+  local bangs="$REPLY"
+
   local count=$(__gs_parse_response '.entries | length' "$response")
   if (( count == 0 )); then
-    echo "$(bang 3) The doors of the hallowed hall of BOOM remain sealed $(bang 3)"
+    echo "$bangs The doors to the hallowed hall of BOOM remain sealed $bangs"
     return
   fi
 
-  echo "$(bang 3) Those recorded below have achieved recognition in the hallowed hall of BOOM $(bang 3)"
+  echo "$bangs Those recorded below have achieved recognition in the hallowed hall of BOOM $bangs"
 
-  local user cmd boomed_at
-  while IFS=$'\t' read -r user cmd boomed_at; do
-    echo "$(bang 3) $user: $cmd - $(TZ="$BOOMTZ" date -d "@$boomed_at") $(bang 3)"
-  done < <(__gs_parse_response '.entries[] | [.user, .command, .boomed_at] | @tsv' "$response")
+  local user cmd timestamp
+  while IFS=$'\t' read -r user cmd timestamp; do
+    echo "$bangs $user: $cmd - $(TZ="$BOOMTZ" date -d "@$timestamp") $bangs"
+  done < <(__gs_parse_response '.entries[] | [.user, .command, .timestamp] | @tsv' "$response")
 }
+

@@ -59,6 +59,9 @@ _BE_IMPORT="${IMPORT_EMOJI:-$_BE_IMPORT_DEF}"
 _BE_EXPORT="${EXPORT_EMOJI:-$_BE_EXPORT_DEF}"
 _BE_CHECK="${CHECK_EMOJI:-$_BE_CHECK_DEF}"
 
+# Overwrite user custom emojis with boom holiday emojis
+[[ -z "$NOBOOMHOLIDAY" ]] && __boom_source_file static/holiday
+
 __goodEmoji() {
   # Really just making sure emojis aren't terrible chars
   local s="$1"
@@ -98,7 +101,8 @@ __goodEmoji "$_BE_CHECK" || _BE_CHECK="$_BE_CHECK_DEF"
 unset -f __goodEmoji
 
 __boomcmdno() {
-  export $1=$(printf '%s' "${BOOM_MAGICPROMPT@P}")
+  printf -v "$1" '%s' "${BOOM_MAGICPROMPT@P}"
+  export "$1"
 }
 
 __boomvar() {
