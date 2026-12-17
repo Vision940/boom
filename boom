@@ -53,7 +53,7 @@ boom() {
       }
 
       __gs_source_file config boom || return 1
-      __gs_required_args -nd BOOMADMINS || {
+      __gs_required_args -nd BOOMTZ || {
         __gs_errormsg "Boom config not set up or invalid" fatal
         __gs_errormsg "Please configure the boom correctly before source" fatal
         return 1

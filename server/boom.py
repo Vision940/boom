@@ -53,7 +53,7 @@ def boom():
 
 @bp.route('/config')
 def boom_config():
-    cfg_file = 'static/games/boom/install-config.json'
+    cfg_file = 'data/boom/config.json'
     config_vals = json.load_json(cfg_file)
     if not config_vals:
         return jsonify(valid=False, error="Boom config invalid"), 500
