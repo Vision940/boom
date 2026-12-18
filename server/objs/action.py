@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from uuid import UUID
+
 
 @dataclass
 class BoomAction:
@@ -7,7 +10,7 @@ class BoomAction:
     action: str
     epoch_seconds: int
     user_id: int
-    
+
 
 @dataclass
 class BoomRankAction(BoomAction):

@@ -55,17 +55,30 @@ boom() {
       __gs_source_file config boom || return 1
       __gs_required_args -nd BOOMTZ || {
         __gs_errormsg "Boom config not set up or invalid" fatal
-        __gs_errormsg "Please configure the boom correctly before source" fatal
+        __gs_errormsg "Something has gone wrong in release/install" fatal
         return 1
       }
 
       __gs_source_file static/init boom || return 1
+
+      # Check all functions called by __bommeter
+      # This is in case something failed, don't want
+      #   to irresponsibly put something in a user's prompt
+      #   that doesn't work
+      __gs_required_fxns __boommeter __gs_logged_in \
+        __doom __boomcmdno __boommeter_roll __boom_drought \
+        __boom_action || {
+        __gs_errormsg "Required functions to __boommeter not found, aborting..." fatal
+        return 1
+      }
 
       if [[ ${FUNCNAME[-1]} == boominit && -z "$DOOMBOOM" ]]; then
         echo $_BE_BOOM$_BE_BOOM WE BRING THE BOOM! $_BE_BOOM$_BE_BOOM
       fi
 
       [[ ! "$PROMPT_COMMAND" =~ "__boommeter" ]] && PROMPT_COMMAND="__boommeter${PROMPT_COMMAND:+"; $PROMPT_COMMAND"}"
+
+      return 0
     ;;
     _meter_) : Rank on the boom meter
       __boom_required_fxns boommeter __boommeter_roll || return 1

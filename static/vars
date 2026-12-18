@@ -34,6 +34,8 @@ __boomusers() {
   output="$(__gs_parse_response '.users[]' "$response")" || return
   _users=()
   [[ -n "$output" ]] && mapfile -t _users <<< "$output"
+
+  return 0
 }
 __boomusers BOOM_USERLIST || return
 
